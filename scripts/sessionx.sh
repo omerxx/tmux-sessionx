@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 
 CURRENT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CURRENT="$(tmux display-message -p '#S')"
+if [[ -n "${1:-}" ]]; then
+	CURRENT="$(tmux display-message -p -t "$1" '#S')"
+else
+	CURRENT="$(tmux display-message -p '#S')"
+fi
 Z_MODE="off"
 
 source "$CURRENT_DIR/tmuxinator.sh"
@@ -149,6 +153,9 @@ run_plugin() {
 	Z_MODE=$(tmux_option_or_fallback "@sessionx-zoxide-mode" "off")
 	eval $(tmux show-option -gqv @sessionx-_built-args)
 	eval $(tmux show-option -gqv @sessionx-_built-fzf-opts)
+	if [[ "$(tmux_option_or_fallback "@sessionx-_legacy-fzf-support" "off")" == "off" ]]; then
+		args+=(--border-label "Current session: \"$CURRENT\" ")
+	fi
 	handle_input
 	args+=(--bind "$BACK")
 
